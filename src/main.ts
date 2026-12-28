@@ -27,7 +27,11 @@ class RestApiAdapter extends Adapter {
             stateChange: (id, state) => this.webServer?.api?.stateChange(id, state),
             objectChange: (id, obj) => this.webServer?.api?.objectChange(id, obj),
             unload: callback => this.onUnload(callback),
-            ready: () => this.main(),
+            ready: async () => {
+                // On the slave of a redundant pair everything is loaded, but the server starts when its host is the master
+                await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
+                this.main();
+            },
         });
 
         this.webServer = {

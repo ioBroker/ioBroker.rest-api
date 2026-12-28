@@ -144,6 +144,13 @@
     "enabled": true,
     "extIcon": "https://raw.githubusercontent.com/ioBroker/ioBroker.rest-api/master/admin/rest-api.svg",
     "type": "communication",
+    "redundancy": {
+      "supportedModes": [
+        "cold",
+        "warm"
+      ],
+      "mode": "warm"
+    },
     "stopBeforeUpdate": true,
     "localLinks": {
       "_default": {
