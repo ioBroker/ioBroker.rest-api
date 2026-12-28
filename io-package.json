@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "rest-api",
-    "version": "4.2.0",
+    "version": "4.3.0",
     "news": {
+      "4.3.0": {
+        "en": "Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and the command `extendObject` is available without the admin commands too\nUpdated packages",
+        "de": "`@iobroker/socket-classes` auf 2.14.3 aktualisiert: Die Repositories von js-controller 8 werden gelesen, und der Befehl `extendObject` ist auch ohne die Admin-Befehle verfügbar\nPakete aktualisiert",
+        "ru": "`@iobroker/socket-classes` обновлён до 2.14.3: читаются репозитории js-controller 8, а команда `extendObject` доступна и без команд администратора\nОбновлены пакеты",
+        "pt": "`@iobroker/socket-classes` atualizado para 2.14.3: lê os repositórios do js-controller 8, e o comando `extendObject` está disponível também sem os comandos de administração\nPacotes atualizados",
+        "nl": "`@iobroker/socket-classes` bijgewerkt naar 2.14.3: leest de repositories van js-controller 8, en de opdracht `extendObject` is ook zonder de admin-opdrachten beschikbaar\nPakketten bijgewerkt",
+        "fr": "`@iobroker/socket-classes` mis à jour vers 2.14.3 : les dépôts de js-controller 8 sont lus, et la commande `extendObject` est disponible aussi sans les commandes d'administration\nPaquets mis à jour",
+        "it": "`@iobroker/socket-classes` aggiornato a 2.14.3: legge i repository di js-controller 8, e il comando `extendObject` è disponibile anche senza i comandi di amministrazione\nPacchetti aggiornati",
+        "es": "`@iobroker/socket-classes` actualizado a 2.14.3: lee los repositorios de js-controller 8, y el comando `extendObject` está disponible también sin los comandos de administración\nPaquetes actualizados",
+        "pl": "Zaktualizowano `@iobroker/socket-classes` do 2.14.3: odczytuje repozytoria js-controller 8, a polecenie `extendObject` jest dostępne także bez poleceń administratora\nZaktualizowano pakiety",
+        "uk": "`@iobroker/socket-classes` оновлено до 2.14.3: читаються репозиторії js-controller 8, а команда `extendObject` доступна і без команд адміністратора\nОновлено пакети",
+        "zh-cn": "`@iobroker/socket-classes` 更新到 2.14.3：可读取 js-controller 8 的软件源；即使没有管理命令也可使用 `extendObject` 命令\n更新了软件包"
+      },
       "4.2.0": {
         "en": "Adapter requires node.js >= 22.19.0 now\nWeb hooks, polling connections and requests waiting for `ack` no longer take the subscription of a state or an object away from each other: when one of them gave it up, the others got no more changes of it. rest-api now unsubscribes only when none of them needs it any more\nA request waiting for `ack` whose write failed was answered a second time by its timer\nAs a web extension, rest-api is now reloaded by web (9.4.0 or newer) on a change of its settings, without a restart of web (`supportsHotReload`). Requests that still wait for `ack` are answered with 503 when it stops, and it gives up its subscriptions",
         "de": "Adapter benötigt jetzt node.js >= 22.19.0\nWebhooks, Polling-Verbindungen und Anfragen, die auf `Ack` warten, nehmen sich kein Status oder Objekt mehr. Wenn einer es aufgibt, ändern sich die anderen nicht mehr. Rest-API meldet sich jetzt nur ab, wenn keiner mehr benötigt\nEine fehlgeschlagene Anfrage auf `Ack` wurde vom Timer ein zweites Mal beantwortet\nAls Web-Erweiterung wird Rest-API jetzt ohne Neustart von Web (9.4.0 oder neuer) neu geladen (`SupportHotReload`). Anfragen, die noch auf „Ack“ warten, werden mit 503 beantwortet, und es gibt sein Abo auf",
@@ -80,19 +93,6 @@
         "pl": "Naprawiono kilka drobnych problemów",
         "uk": "Виправлено деякі незначні питання",
         "zh-cn": "纠正了一些小问题"
-      },
-      "4.0.0": {
-        "en": "Packages were updated\nDrop Node.js 18 support",
-        "de": "Pakete wurden aktualisiert\nDrop Node.js 18 Unterstützung",
-        "ru": "Пакеты были обновлены\nСкачать Node.js 18",
-        "pt": "Os pacotes foram atualizados\nSuporte ao Drop Node.js 18",
-        "nl": "Pakketten werden bijgewerkt\nNode.js 18 ondersteuning laten vallen",
-        "fr": "Les paquets ont été mis à jour\nDrop Node.js 18 soutien",
-        "it": "I pacchetti sono stati aggiornati\nDrop Node.js 18 supporto",
-        "es": "Se actualizaron los paquetes\nDrop Node.js 18 support",
-        "pl": "Pakiety zostały zaktualizowane\nDrop Node.js 18 wsparcie",
-        "uk": "Пакети оновлено\nDrop Node.js 18 підтримка",
-        "zh-cn": "软件包已更新\n放弃节点.js 18 支持"
       }
     },
     "titleLang": {

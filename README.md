@@ -220,7 +220,7 @@ You cannot send a POST request to commands via GUI.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 4.3.0 (2026-12-28)
 - (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and the command `extendObject` is available without the admin commands too
 - (@GermanBluefox) Updated packages
 
@@ -243,11 +243,6 @@ You cannot send a POST request to commands via GUI.
 ### 4.0.3 (2026-10-13)
 - (iobroker-bot) Adapter requires node.js >= 22 now.
 - (@GermanBluefox) Replaced `process.exit()` with `terminate()` for compact mode and added tests on Windows and macOS
-
-### 4.0.2 (2026-06-14)
-* (@GermanBluefox) Packages were updated
-* (@GermanBluefox) Allowed to define the response content type by sendTo queries
-* (@GermanBluefox) Corrected some minor issues
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

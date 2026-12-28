@@ -1,4 +1,9 @@
 # Older changes
+## 4.0.2 (2026-06-14)
+* (@GermanBluefox) Packages were updated
+* (@GermanBluefox) Allowed to define the response content type by sendTo queries
+* (@GermanBluefox) Corrected some minor issues
+
 ## 4.0.1 (2026-02-17)
 * (@GermanBluefox) Corrected some minor issues
 
