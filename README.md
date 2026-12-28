@@ -222,6 +222,7 @@ You cannot send a POST request to commands via GUI.
 ## Changelog
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and the command `extendObject` is available without the admin commands too
+- (@GermanBluefox) Updated packages
 
 ### 4.2.0 (2026-11-06)
 - (copilot) Adapter requires node.js >= 22.19.0 now
