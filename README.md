@@ -223,7 +223,7 @@ You cannot send a POST request to commands via GUI.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 4.3.1 (2026-12-29)
 - (@GermanBluefox) Users with two-factor authentication always need an access token, and access tokens end when the user is disabled or deleted or gets a new password
 - (@GermanBluefox) Updated packages
 
@@ -246,10 +246,6 @@ You cannot send a POST request to commands via GUI.
 - (@GermanBluefox) Updated packages
 - (@GermanBluefox) Added option to use HTTP/2 on a secure connection (enabled by default, falls back to HTTP/1.1)
 - (@GermanBluefox) Report the used port to js-controller
-
-### 4.0.3 (2026-10-13)
-- (iobroker-bot) Adapter requires node.js >= 22 now.
-- (@GermanBluefox) Replaced `process.exit()` with `terminate()` for compact mode and added tests on Windows and macOS
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

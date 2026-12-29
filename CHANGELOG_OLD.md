@@ -1,4 +1,8 @@
 # Older changes
+## 4.0.3 (2026-10-13)
+- (iobroker-bot) Adapter requires node.js >= 22 now.
+- (@GermanBluefox) Replaced `process.exit()` with `terminate()` for compact mode and added tests on Windows and macOS
+
 ## 4.0.2 (2026-06-14)
 * (@GermanBluefox) Packages were updated
 * (@GermanBluefox) Allowed to define the response content type by sendTo queries
