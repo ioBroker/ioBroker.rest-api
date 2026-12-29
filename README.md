@@ -58,7 +58,10 @@ The answer is like:
     "refresh_token_expires_in": "2025-03-25T10:39:32.208Z",
     "token_type": "Bearer"
 }
-```         
+```
+
+If the user has two-factor authentication, the password alone is not enough: request an access token and send the code from the authenticator app as `otp` with it.
+The credentials in a query and the basic authentication are refused for this user.
 
 ## Subscribe to the state's or object's changes
 Your application could get notifications by every change of the state or object.
@@ -220,6 +223,10 @@ You cannot send a POST request to commands via GUI.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Users with two-factor authentication always need an access token, and access tokens end when the user is disabled or deleted or gets a new password
+- (@GermanBluefox) Updated packages
+
 ### 4.3.0 (2026-12-28)
 - (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and the command `extendObject` is available without the admin commands too
 - (@GermanBluefox) Updated packages

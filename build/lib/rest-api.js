@@ -14,6 +14,7 @@ const axios_1 = __importDefault(require("axios"));
 const cors_1 = __importDefault(require("cors"));
 const multer_1 = __importDefault(require("multer"));
 const adapter_core_1 = require("@iobroker/adapter-core");
+const webserver_1 = require("@iobroker/webserver");
 const socket_classes_1 = require("@iobroker/socket-classes");
 const socketCommands_1 = require("@iobroker/socket-classes/build/lib/socketCommands");
 const common_1 = require("./common");
@@ -209,6 +210,8 @@ class SwaggerUI {
     app;
     readyPromise;
     adapter;
+    secondFactor;
+    userSession;
     config;
     namespace;
     subscribes = {};
@@ -222,6 +225,8 @@ class SwaggerUI {
     constructor(server, webSettings, adapter, instanceSettings, app) {
         this.app = app;
         this.adapter = adapter;
+        this.secondFactor = new webserver_1.SecondFactor(adapter);
+        this.userSession = new webserver_1.UserSessionCheck(adapter);
         this.config = instanceSettings ? instanceSettings.native : adapter.config;
         this.namespace = instanceSettings
             ? instanceSettings._id.substring('system.adapter.'.length)
@@ -326,10 +331,12 @@ class SwaggerUI {
         });
         // authenticate
         this.app.use(`${this.routerPrefix}v1/:param`, (req, res, next) => {
-            this.isAuthenticated(req, res, () => {
-                req._adapter = this.adapter;
-                req._swaggerObject = this;
-                next();
+            void this.isAuthenticated(req, res).then(authenticated => {
+                if (authenticated) {
+                    req._adapter = this.adapter;
+                    req._swaggerObject = this;
+                    next();
+                }
             });
         });
         this.app.get(`${this.routerPrefix}v1/polling`, (req, res) => {
@@ -832,61 +839,91 @@ class SwaggerUI {
             this.adapter.log.error(`Cannot extract file ${fileName}: ${e}`);
         }
     }
-    isAuthenticated(req, res, callback) {
-        if (this.config.auth) {
-            let values = parseQuery(req.url);
-            if (!values.user || !values.pass) {
-                if (req.headers.authorization?.startsWith('Basic ')) {
-                    const auth = Buffer.from(req.headers.authorization.substring(6), 'base64').toString('utf8');
-                    const pos = auth.indexOf(':');
-                    if (pos !== -1) {
-                        values = {
-                            user: auth.substring(0, pos),
-                            pass: auth.substring(pos + 1),
-                        };
-                    }
-                }
-                else if (req.headers.authorization?.startsWith('Bearer ')) {
-                    const accessToken = req.headers.authorization.split(' ')[1];
-                    void this.adapter.getSession(`a:${accessToken}`, obj => {
-                        if (obj) {
-                            req._user = `system.user.${obj.user}`;
-                            // that.adapter.log.debug(`Logged in: ${values.user}`);
-                            callback?.(true);
-                        }
-                        else {
-                            callback = undefined;
-                            this.adapter.log.warn(`Invalid access token: ${values.user}`);
-                            res.status(401).send({ error: `Invalid access token: ${values.user}` });
-                        }
-                    });
-                    return;
-                }
-            }
-            if (!values.user || !values.pass) {
-                res.status(401).send({ error: 'User is required' });
-                return;
-            }
-            if (!values.user.match(/^system\.user\./)) {
-                values.user = `system.user.${values.user}`;
-            }
-            void this.adapter.checkPassword(values.user, values.pass, result => {
-                if (result) {
-                    req._user = values.user;
-                    // that.adapter.log.debug(`Logged in: ${values.user}`);
-                    callback?.(true);
-                }
-                else {
-                    callback = undefined;
-                    this.adapter.log.warn(`Invalid password or user name: ${values.user}`);
-                    res.status(401).send({ error: `Invalid password or user name: ${values.user}` });
-                }
-            });
-        }
-        else if (callback) {
+    /**
+     * Checks the login of a request and stores the user in it. Answers the request itself if the login is refused.
+     *
+     * @param req request
+     * @param res response
+     * @returns true if the request may go on
+     */
+    async isAuthenticated(req, res) {
+        if (!this.config.auth) {
             req._user = this.defaultUser;
-            callback();
+            return true;
         }
+        try {
+            const { user, error } = await this.checkLogin(req);
+            if (user) {
+                req._user = user;
+                return true;
+            }
+            res.status(401).send({ error });
+        }
+        catch (e) {
+            this.adapter.log.error(`Cannot check the login: ${e}`);
+            res.status(500).send({ error: 'Cannot check the login' });
+        }
+        return false;
+    }
+    /**
+     * Checks the access token or the user and the password of a request.
+     *
+     * The OAuth2 handler of `@iobroker/webserver` has the same rules, but as a web extension it is not in front of the
+     * API, if the authentication of web is switched off. So the rules are applied here too.
+     *
+     * @param req request
+     * @returns the user or the reason of the refusal
+     */
+    async checkLogin(req) {
+        let { user, pass } = parseQuery(req.url);
+        const authorization = req.headers.authorization;
+        if (!user || !pass) {
+            if (authorization?.startsWith('Basic ')) {
+                const auth = Buffer.from(authorization.substring(6), 'base64').toString('utf8');
+                const pos = auth.indexOf(':');
+                if (pos !== -1) {
+                    user = auth.substring(0, pos);
+                    pass = auth.substring(pos + 1);
+                }
+            }
+            else if (authorization?.startsWith('Bearer ')) {
+                return this.checkAccessToken(authorization.split(' ')[1]);
+            }
+        }
+        if (!user || !pass) {
+            return { error: 'User is required' };
+        }
+        const id = user.startsWith('system.user.') ? user : `system.user.${user}`;
+        const { success, realUser } = await new Promise((resolve, reject) => {
+            this.adapter
+                .checkPassword(id, pass, (success, realUser) => resolve({ success, realUser: realUser || id }))
+                .catch(reject);
+        });
+        if (!success) {
+            this.adapter.log.warn(`Invalid password or user name: ${id}`);
+            return { error: `Invalid password or user name: ${id}` };
+        }
+        if (await this.secondFactor.isEnabled(realUser)) {
+            this.adapter.log.warn(`"${id}" uses two-factor authentication and cannot log in with the password alone`);
+            return { error: 'Two-factor authentication is enabled for this user: an access token is required' };
+        }
+        return { user: id };
+    }
+    /**
+     * Checks an access token: the user must not be disabled or deleted and must not have got a new password since.
+     *
+     * @param accessToken token from the `Authorization` header
+     * @returns the user or the reason of the refusal
+     */
+    async checkAccessToken(accessToken) {
+        const session = await new Promise((resolve, reject) => {
+            Promise.resolve(this.adapter.getSession(`a:${accessToken}`, resolve)).catch(reject);
+        });
+        if (!session?.user || !(await this.userSession.isValid(session.user, session.passwordMark))) {
+            this.adapter.log.warn('Invalid access token');
+            return { error: 'Invalid access token' };
+        }
+        return { user: `system.user.${session.user}` };
     }
     /**
      * Holds the subscription of a state or an object for one more holder. The state is subscribed only for the
