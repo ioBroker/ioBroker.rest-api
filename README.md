@@ -225,6 +225,7 @@ You cannot send a POST request to commands via GUI.
 ## Changelog
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) Users with two-factor authentication always need an access token, and access tokens end when the user is disabled or deleted or gets a new password
+- (@GermanBluefox) Updated packages
 
 ### 4.3.0 (2026-12-28)
 - (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and the command `extendObject` is available without the admin commands too

@@ -644,9 +644,7 @@ export default class SwaggerUI {
                     try {
                         const stateObj: ioBroker.StateObject | null | undefined =
                             (await this.adapter.getForeignObjectAsync(_arguments[1], { user: req._user })) as
-                                | ioBroker.StateObject
-                                | null
-                                | undefined;
+                                ioBroker.StateObject | null | undefined;
                         if (stateObj?.common?.type) {
                             if (
                                 typeof _arguments[2] === 'string' &&
