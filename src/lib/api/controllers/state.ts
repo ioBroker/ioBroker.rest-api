@@ -1,4 +1,4 @@
-import { checkPermissions, errorResponse, parseUrl, findState, getState } from './common';
+import { checkPermissions, errorResponse, parseUrl, findState, getState, getUserOptions } from './common';
 import type { RequestExt } from '../../types';
 import type { Response } from 'express';
 
@@ -21,19 +21,13 @@ async function _convertValue<T extends ioBroker.StateValue | ioBroker.State>(
 ): Promise<T> {
     if (val && typeof val !== 'object') {
         if (val === 'true' || val === 'false') {
-            const obj = await req._adapter.getForeignObjectAsync(id, {
-                user: req._user,
-                limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-            });
+            const obj = await req._adapter.getForeignObjectAsync(id, getUserOptions(req._adapter, req._user));
             if (obj?.common?.type === 'boolean') {
                 return (val === 'true') as T;
             }
         } else if (typeof val === 'string' && isFinite(val as unknown as number)) {
             try {
-                const obj = await req._adapter.getForeignObjectAsync(id, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const obj = await req._adapter.getForeignObjectAsync(id, getUserOptions(req._adapter, req._user));
                 if (obj?.common?.type === 'number') {
                     return parseFloat(val) as T;
                 }
@@ -59,15 +53,9 @@ async function _updateState(
     try {
         if (!timeout) {
             if (typeof val !== 'object') {
-                await req._adapter.setForeignStateAsync(id, val, !!ack, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                await req._adapter.setForeignStateAsync(id, val, !!ack, getUserOptions(req._adapter, req._user));
             } else {
-                await req._adapter.setForeignStateAsync(id, val, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                await req._adapter.setForeignStateAsync(id, val, getUserOptions(req._adapter, req._user));
             }
             if (typeof val === 'object') {
                 res.json({ ...(val as ioBroker.State), id });
@@ -79,15 +67,9 @@ async function _updateState(
 
             try {
                 if (typeof val !== 'object') {
-                    await req._adapter.setForeignStateAsync(id, val, !!ack, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignStateAsync(id, val, !!ack, getUserOptions(req._adapter, req._user));
                 } else {
-                    await req._adapter.setForeignStateAsync(id, val, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignStateAsync(id, val, getUserOptions(req._adapter, req._user));
                 }
             } catch (error) {
                 // Nothing to wait for: the error is the answer
@@ -174,19 +156,13 @@ function _toggleState(req: RequestExt, res: Response, oId: string): void {
             res.status(404).json({ error: 'ID not found', id: originId });
         } else {
             try {
-                const state = await req._adapter.getForeignStateAsync(id, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const state = await req._adapter.getForeignStateAsync(id, getUserOptions(req._adapter, req._user));
                 if (!state || typeof state !== 'object') {
                     res.status(500).json({ error: 'State not initiated', id: originId });
                 } else {
                     let obj;
                     try {
-                        obj = await req._adapter.getForeignObjectAsync(id, {
-                            user: req._user,
-                            limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                        });
+                        obj = await req._adapter.getForeignObjectAsync(id, getUserOptions(req._adapter, req._user));
                     } catch (error) {
                         req._adapter.log.warn(`Cannot read object ${id}: ${error}`);
                     }
@@ -351,10 +327,11 @@ export function updateStates(req: RequestExt, res: Response): void {
                         const { id: _id, ...state } = item;
                         state.val = await _convertValue(req, id, state.val!);
                         state.ack = !!state.ack;
-                        await req._adapter.setForeignStateAsync(id, state as ioBroker.SettableState, {
-                            user: req._user,
-                            limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                        });
+                        await req._adapter.setForeignStateAsync(
+                            id,
+                            state as ioBroker.SettableState,
+                            getUserOptions(req._adapter, req._user),
+                        );
                         results.push({ id, val: state.val, ack: state.ack });
                     }
                 } catch (error) {
@@ -530,10 +507,7 @@ export function listStates(req: RequestExt, res: Response): void {
         } else {
             req._adapter.getForeignStates(
                 (req.query.filter as string) || '*',
-                {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                },
+                getUserOptions(req._adapter, req._user),
                 (error, list) => {
                     if (error) {
                         errorResponse(req, res, error?.toString(), { filter: req.query.filter });

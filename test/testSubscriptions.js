@@ -48,6 +48,8 @@ function createAdapter() {
         },
         setTimeout: (cb, ms, ...args) => setTimeout(cb, ms, ...args),
         clearTimeout: timer => clearTimeout(timer),
+        setInterval: (cb, ms, ...args) => setInterval(cb, ms, ...args),
+        clearInterval: timer => clearInterval(timer),
     };
     return adapter;
 }

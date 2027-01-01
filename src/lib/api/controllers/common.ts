@@ -4,6 +4,22 @@ import type { Response } from 'express';
 
 const ERROR_PERMISSION = 'permissionError';
 
+/**
+ * Options to access states, objects and files with the rights of a user
+ *
+ * js-controller evaluates `limitToOwnerRights`, but the options in `@iobroker/types` do not have it
+ *
+ * @param adapter the adapter
+ * @param user user whose rights js-controller checks
+ */
+export function getUserOptions(adapter: RestApiAdapter, user: UserName): { user: UserName } {
+    const options: { user: UserName; limitToOwnerRights: boolean } = {
+        user,
+        limitToOwnerRights: adapter.config.onlyAllowWhenUserIsOwner,
+    };
+    return options;
+}
+
 export function checkPermissions(
     adapter: RestApiAdapter,
     user: UserName,
@@ -92,16 +108,12 @@ export function getState(
                 id = idOrName;
             }
             if (id) {
-                void adapter.getForeignState(
-                    id,
-                    { user, limitToOwnerRights: adapter.config.onlyAllowWhenUserIsOwner },
-                    (err, state) => {
-                        if (err || !state) {
-                            state = undefined;
-                        }
-                        callback?.(err, state, id, originId);
-                    },
-                );
+                void adapter.getForeignState(id, getUserOptions(adapter, user), (err, state) => {
+                    if (err || !state) {
+                        state = undefined;
+                    }
+                    callback?.(err, state, id, originId);
+                });
             } else {
                 callback?.(null, undefined, null, originId);
             }

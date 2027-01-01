@@ -68,7 +68,7 @@ export function getHistory(req: RequestExt, res: Response): void {
                     req._adapter.getHistory(
                         params.stateId,
                         options,
-                        (error: Error | null, result?: ioBroker.GetHistoryResult): void => {
+                        (error: Error | null | undefined, result?: ioBroker.GetHistoryResult): void => {
                             if (error) {
                                 errorResponse(req, res, error?.toString());
                                 return;
@@ -135,7 +135,7 @@ export function postHistory(req: RequestExt, res: Response): void {
                     req._adapter.getHistory(
                         options.id,
                         options.options,
-                        (error: Error | null, result?: ioBroker.GetHistoryResult): void => {
+                        (error: Error | null | undefined, result?: ioBroker.GetHistoryResult): void => {
                             if (error) {
                                 errorResponse(req, res, error?.toString());
                                 return;

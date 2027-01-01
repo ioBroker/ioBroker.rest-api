@@ -26,20 +26,14 @@ const MAX_BULK_STATES = 1000;
 async function _convertValue(req, id, val) {
     if (val && typeof val !== 'object') {
         if (val === 'true' || val === 'false') {
-            const obj = await req._adapter.getForeignObjectAsync(id, {
-                user: req._user,
-                limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-            });
+            const obj = await req._adapter.getForeignObjectAsync(id, (0, common_1.getUserOptions)(req._adapter, req._user));
             if (obj?.common?.type === 'boolean') {
                 return (val === 'true');
             }
         }
         else if (typeof val === 'string' && isFinite(val)) {
             try {
-                const obj = await req._adapter.getForeignObjectAsync(id, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const obj = await req._adapter.getForeignObjectAsync(id, (0, common_1.getUserOptions)(req._adapter, req._user));
                 if (obj?.common?.type === 'number') {
                     return parseFloat(val);
                 }
@@ -57,16 +51,10 @@ async function _updateState(req, res, id, timeout, val, ack) {
     try {
         if (!timeout) {
             if (typeof val !== 'object') {
-                await req._adapter.setForeignStateAsync(id, val, !!ack, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                await req._adapter.setForeignStateAsync(id, val, !!ack, (0, common_1.getUserOptions)(req._adapter, req._user));
             }
             else {
-                await req._adapter.setForeignStateAsync(id, val, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                await req._adapter.setForeignStateAsync(id, val, (0, common_1.getUserOptions)(req._adapter, req._user));
             }
             if (typeof val === 'object') {
                 res.json({ ...val, id });
@@ -79,16 +67,10 @@ async function _updateState(req, res, id, timeout, val, ack) {
             const endWait = await req._swaggerObject.addTimeout({ id, val: val, res, timeout });
             try {
                 if (typeof val !== 'object') {
-                    await req._adapter.setForeignStateAsync(id, val, !!ack, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignStateAsync(id, val, !!ack, (0, common_1.getUserOptions)(req._adapter, req._user));
                 }
                 else {
-                    await req._adapter.setForeignStateAsync(id, val, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignStateAsync(id, val, (0, common_1.getUserOptions)(req._adapter, req._user));
                 }
             }
             catch (error) {
@@ -176,20 +158,14 @@ function _toggleState(req, res, oId) {
         }
         else {
             try {
-                const state = await req._adapter.getForeignStateAsync(id, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const state = await req._adapter.getForeignStateAsync(id, (0, common_1.getUserOptions)(req._adapter, req._user));
                 if (!state || typeof state !== 'object') {
                     res.status(500).json({ error: 'State not initiated', id: originId });
                 }
                 else {
                     let obj;
                     try {
-                        obj = await req._adapter.getForeignObjectAsync(id, {
-                            user: req._user,
-                            limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                        });
+                        obj = await req._adapter.getForeignObjectAsync(id, (0, common_1.getUserOptions)(req._adapter, req._user));
                     }
                     catch (error) {
                         req._adapter.log.warn(`Cannot read object ${id}: ${error}`);
@@ -360,10 +336,7 @@ function updateStates(req, res) {
                         const { id: _id, ...state } = item;
                         state.val = await _convertValue(req, id, state.val);
                         state.ack = !!state.ack;
-                        await req._adapter.setForeignStateAsync(id, state, {
-                            user: req._user,
-                            limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                        });
+                        await req._adapter.setForeignStateAsync(id, state, (0, common_1.getUserOptions)(req._adapter, req._user));
                         results.push({ id, val: state.val, ack: state.ack });
                     }
                 }
@@ -514,10 +487,7 @@ function listStates(req, res) {
             (0, common_1.errorResponse)(req, res, error);
         }
         else {
-            req._adapter.getForeignStates(req.query.filter || '*', {
-                user: req._user,
-                limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-            }, (error, list) => {
+            req._adapter.getForeignStates(req.query.filter || '*', (0, common_1.getUserOptions)(req._adapter, req._user), (error, list) => {
                 if (error) {
                     (0, common_1.errorResponse)(req, res, error?.toString(), { filter: req.query.filter });
                 }

@@ -15,18 +15,16 @@
     "web"
   ],
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/ioBroker/ioBroker.rest-api"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.5.0",
-    "@iobroker/js-controller-common-db": "^7.2.5",
+    "@iobroker/adapter-core": "^4.0.0",
     "@iobroker/socket-classes": "^2.14.3",
-    "@iobroker/webserver": "^3.6.0",
-    "@iobroker/ws-server": "^4.7.0",
+    "@iobroker/webserver": "^3.7.0",
     "axios": "^1.23.0",
     "body-parser": "^2.4.0",
     "cookie-parser": "^1.4.7",
@@ -43,7 +41,8 @@
     "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.6",
-    "@iobroker/types": "^7.2.5",
+    "@iobroker/types": "^8.0.5",
+    "@iobroker/ws-server": "^4.7.0",
     "@tsconfig/node22": "^22.0.8",
     "@types/body-parser": "^2.2.0",
     "@types/cookie-parser": "^1.4.10",

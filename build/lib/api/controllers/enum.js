@@ -11,10 +11,7 @@ function readMainEnums(req, res) {
         else {
             // check if instance is alive
             try {
-                const enums = await req._adapter.getEnumsAsync('', {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const enums = await req._adapter.getEnumsAsync('', (0, common_1.getUserOptions)(req._adapter, req._user));
                 res.json(enums);
             }
             catch (error) {
@@ -33,10 +30,7 @@ function readEnums(req, res) {
             const params = (0, common_1.parseUrl)(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             const enumId = params.enumId.startsWith('enum.') ? params.enumId : `enum.${params.enumId}`;
             try {
-                const options = {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                };
+                const options = (0, common_1.getUserOptions)(req._adapter, req._user);
                 // getEnum returns only the sub-enums, so read the requested enum itself too
                 let obj = null;
                 let denied = false;

@@ -1,4 +1,4 @@
-import { checkPermissions, errorResponse, parseUrl } from './common';
+import { checkPermissions, errorResponse, parseUrl, getUserOptions } from './common';
 import type { RequestExt } from '../../types';
 import type { Response } from 'express';
 
@@ -9,10 +9,7 @@ export function readMainEnums(req: RequestExt, res: Response): void {
         } else {
             // check if instance is alive
             try {
-                const enums = await req._adapter.getEnumsAsync('', {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const enums = await req._adapter.getEnumsAsync('', getUserOptions(req._adapter, req._user));
                 res.json(enums);
             } catch (error) {
                 req._adapter.log.warn(`Cannot read enums: ${error}`);
@@ -30,10 +27,7 @@ export function readEnums(req: RequestExt, res: Response): void {
             const params = parseUrl<{ enumId: string }>(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             const enumId = params.enumId.startsWith('enum.') ? params.enumId : `enum.${params.enumId}`;
             try {
-                const options = {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                };
+                const options = getUserOptions(req._adapter, req._user);
                 // getEnum returns only the sub-enums, so read the requested enum itself too
                 let obj: ioBroker.Object | null | undefined = null;
                 let denied = false;

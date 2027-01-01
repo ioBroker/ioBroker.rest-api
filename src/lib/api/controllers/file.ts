@@ -1,4 +1,4 @@
-import { checkPermissions, errorResponse, parseUrl } from './common';
+import { checkPermissions, errorResponse, parseUrl, getUserOptions } from './common';
 import type { RequestExt } from '../../types';
 import type { Response } from 'express';
 
@@ -13,10 +13,11 @@ export function readFile(req: RequestExt, res: Response): void {
                 req._adapter.WEB_EXTENSION_PREFIX,
             );
             try {
-                const data = await req._adapter.readFileAsync(params.objectId, params.fileName, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const data = await req._adapter.readFileAsync(
+                    params.objectId,
+                    params.fileName,
+                    getUserOptions(req._adapter, req._user),
+                );
                 if (data && data.mimeType) {
                     res.set('Content-Type', data.mimeType);
                     res.send(data.file);
@@ -41,10 +42,11 @@ export function deleteFile(req: RequestExt, res: Response): void {
                 req._adapter.WEB_EXTENSION_PREFIX,
             );
             try {
-                await req._adapter.delFileAsync(params.objectId, params.fileName, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                await req._adapter.delFileAsync(
+                    params.objectId,
+                    params.fileName,
+                    getUserOptions(req._adapter, req._user),
+                );
                 res.json({ success: true });
             } catch (err) {
                 if (err.toString().includes('Not exists')) {
@@ -69,10 +71,12 @@ export function writeFile(req: RequestExt, res: Response): void {
             );
             if (req.files?.file?.[0]?.buffer) {
                 try {
-                    await req._adapter.writeFileAsync(params.objectId, params.fileName, req.files.file[0].buffer, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.writeFileAsync(
+                        params.objectId,
+                        params.fileName,
+                        req.files.file[0].buffer,
+                        getUserOptions(req._adapter, req._user),
+                    );
                     res.json({ success: true });
                 } catch (err) {
                     errorResponse(req, res, err);
@@ -95,10 +99,11 @@ export function readDir(req: RequestExt, res: Response): void {
                 req._adapter.WEB_EXTENSION_PREFIX,
             );
             try {
-                const response = await req._adapter.readDirAsync(params.objectId, params.dirName || '', {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const response = await req._adapter.readDirAsync(
+                    params.objectId,
+                    params.dirName || '',
+                    getUserOptions(req._adapter, req._user),
+                );
                 res.json(response);
             } catch (err) {
                 errorResponse(req, res, err);
