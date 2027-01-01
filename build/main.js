@@ -67,6 +67,19 @@ class RestApiAdapter extends adapter_core_1.Adapter {
         this.config.port = parseInt(this.config.port, 10);
         this.webServer.app = (0, express_1.default)();
         this.webServer.api = new rest_api_1.default(this.webServer.server, this.config, this, null, this.webServer.app);
+        if (this.config.auth) {
+            // Install the OAuth2 handler now, before the first `await`: RestAPI binds its routes a bit later, and the
+            // handler protects only the routes that are bound after it
+            this.webServer.app.use((0, cookie_parser_1.default)());
+            // Same limit as the REST parsers in rest-api.ts: whichever parser runs first consumes the body
+            this.webServer.app.use(body_parser_1.default.urlencoded({ extended: true, limit: '100mb' }));
+            this.webServer.app.use(body_parser_1.default.json({ limit: '100mb' }));
+            (0, webserver_1.createOAuth2Server)(this, {
+                app: this.webServer.app,
+                secure: this.config.secure,
+                accessLifetime: parseInt(this.config.ttl, 10) || 3600,
+            });
+        }
         if (this.config.port) {
             if (this.config.secure && !this.config.certificates) {
                 return;
@@ -79,18 +92,6 @@ class RestApiAdapter extends adapter_core_1.Adapter {
                     http2: this.config.http2,
                 });
                 this.webServer.server = await webserver.init();
-                if (this.config.auth) {
-                    // Install OAuth2 handler
-                    this.webServer.app.use((0, cookie_parser_1.default)());
-                    // Same limit as the REST parsers in rest-api.ts: whichever parser runs first consumes the body
-                    this.webServer.app.use(body_parser_1.default.urlencoded({ extended: true, limit: '100mb' }));
-                    this.webServer.app.use(body_parser_1.default.json({ limit: '100mb' }));
-                    (0, webserver_1.createOAuth2Server)(this, {
-                        app: this.webServer.app,
-                        secure: this.config.secure,
-                        accessLifetime: parseInt(this.config.ttl, 10) || 3600,
-                    });
-                }
             }
             catch (err) {
                 this.log.error(`Cannot create webserver: ${err}`);

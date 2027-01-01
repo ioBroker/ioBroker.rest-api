@@ -47,6 +47,19 @@ tests.integration(path.join(__dirname, '..'), {
                     native: {},
                 });
 
+                // The same user as admin with the same password, but with two-factor authentication
+                const admin = await harness.objects.getObjectAsync('system.user.admin');
+                await harness.objects.setObjectAsync('system.user.second', {
+                    ...admin,
+                    _id: 'system.user.second',
+                    common: {
+                        ...admin.common,
+                        name: 'second',
+                        enabled: true,
+                        externalAuthentication: { totp: { secret: 'JBSWY3DPEHPK3PXP', backupCodes: [] } },
+                    },
+                });
+
                 // Start the adapter and wait until it has started
                 await harness.startAdapterAndWait(true);
             });
@@ -162,6 +175,40 @@ tests.integration(path.join(__dirname, '..'), {
 
                 const state = await harness.states.getStateAsync('javascript.0.test-big');
                 expect(state.val).to.be.equal(val);
+            }).timeout(TESTS_TIMEOUT);
+
+            it('Test REST API SSL: get - must return value with an access token', async () => {
+                const { data } = await axios.post(
+                    `https://127.0.0.1:${PORT}/oauth/token`,
+                    'grant_type=password&username=admin&password=iobroker&client_id=ioBroker',
+                );
+                const response = await axios.get(
+                    `https://127.0.0.1:${PORT}/v1/state/system.adapter.${harness.adapterName}.0.alive`,
+                    { headers: { Authorization: `Bearer ${data.access_token}` } },
+                );
+                expect(response.status).to.be.equal(200);
+                expect(response.data.val).to.be.true;
+            }).timeout(TESTS_TIMEOUT);
+
+            it('Test REST API SSL: must refuse the password alone with two-factor authentication', async () => {
+                const url = `https://127.0.0.1:${PORT}/v1/state/system.adapter.${harness.adapterName}.0.alive`;
+                const inQuery = await axios.get(`${url}?user=second&pass=iobroker`, { validateStatus: () => true });
+                expect(inQuery.status).to.be.equal(401);
+
+                const inHeader = await axios.get(url, {
+                    headers: { Authorization: `Basic ${Buffer.from('second:iobroker').toString('base64')}` },
+                    validateStatus: () => true,
+                });
+                expect(inHeader.status).to.be.equal(401);
+
+                // the password is right: only the code is missing
+                const token = await axios.post(
+                    `https://127.0.0.1:${PORT}/oauth/token`,
+                    'grant_type=password&username=second&password=iobroker&otp=&client_id=ioBroker',
+                    { validateStatus: () => true },
+                );
+                expect(token.status).not.to.be.equal(200);
+                expect(JSON.stringify(token.data)).to.contain('otp_required');
             }).timeout(TESTS_TIMEOUT);
         });
     },

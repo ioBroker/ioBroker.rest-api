@@ -277,8 +277,7 @@ export function updateState(req: RequestExt, res: Response): void {
 
 type BulkStateItem = Partial<ioBroker.SettableState> & { id: string };
 type BulkStateResult =
-    | { id: string; val: ioBroker.StateValue; ack: boolean }
-    | { id?: string; index: number; error: string };
+    { id: string; val: ioBroker.StateValue; ack: boolean } | { id?: string; index: number; error: string };
 
 /** Accepts `[{ id, val, ack, ... }]` or `{ "<id>": value | { val, ack, ... } }` and returns a list in the given order */
 function _normalizeBulkBody(body: any): BulkStateItem[] | null {

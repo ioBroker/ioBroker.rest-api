@@ -79,6 +79,21 @@ class RestApiAdapter extends Adapter {
 
         this.webServer.api = new RestAPI(this.webServer.server!, this.config, this, null, this.webServer.app);
 
+        if (this.config.auth) {
+            // Install the OAuth2 handler now, before the first `await`: RestAPI binds its routes a bit later, and the
+            // handler protects only the routes that are bound after it
+            this.webServer.app.use(cookieParser() as any);
+            // Same limit as the REST parsers in rest-api.ts: whichever parser runs first consumes the body
+            this.webServer.app.use(bodyParser.urlencoded({ extended: true, limit: '100mb' }));
+            this.webServer.app.use(bodyParser.json({ limit: '100mb' }));
+
+            createOAuth2Server(this, {
+                app: this.webServer.app,
+                secure: this.config.secure,
+                accessLifetime: parseInt(this.config.ttl as string, 10) || 3600,
+            });
+        }
+
         if (this.config.port) {
             if (this.config.secure && !this.config.certificates) {
                 return;
@@ -93,20 +108,6 @@ class RestApiAdapter extends Adapter {
                 });
 
                 this.webServer.server = await webserver.init();
-
-                if (this.config.auth) {
-                    // Install OAuth2 handler
-                    this.webServer.app.use(cookieParser() as any);
-                    // Same limit as the REST parsers in rest-api.ts: whichever parser runs first consumes the body
-                    this.webServer.app.use(bodyParser.urlencoded({ extended: true, limit: '100mb' }));
-                    this.webServer.app.use(bodyParser.json({ limit: '100mb' }));
-
-                    createOAuth2Server(this, {
-                        app: this.webServer.app,
-                        secure: this.config.secure,
-                        accessLifetime: parseInt(this.config.ttl as string, 10) || 3600,
-                    });
-                }
             } catch (err) {
                 this.log.error(`Cannot create webserver: ${err}`);
                 this.terminate(1);
