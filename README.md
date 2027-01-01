@@ -252,4 +252,4 @@ You cannot send a POST request to commands via GUI.
 ## License
 Apache 2.0, see [LICENSE](LICENSE)
 
-Copyright (c) 2017-2026 bluefox <dogafox@gmail.com>
+Copyright (c) 2017-2027 bluefox <dogafox@gmail.com>
