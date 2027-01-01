@@ -223,6 +223,9 @@ You cannot send a POST request to commands via GUI.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds
+
 ### 4.3.1 (2026-12-29)
 - (@GermanBluefox) Users with two-factor authentication always need an access token, and access tokens end when the user is disabled or deleted or gets a new password
 - (@GermanBluefox) Updated packages
