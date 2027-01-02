@@ -20,6 +20,7 @@ import { SocketCommandsAdmin as CommandsAdmin, SocketCommands as CommandsCommon 
 import { COMMANDS_PERMISSIONS } from '@iobroker/socket-classes/build/lib/socketCommands';
 import type { CommandsPermissions } from '@iobroker/types/build/types';
 
+import { getUserOptions } from './api/controllers/common';
 import { getParamNames, DEFAULT_VALUES } from './common';
 import type { RequestExt, RestApiAdapter, RestApiAdapterConfig, SubscribeMethod, Swagger } from './types';
 
@@ -265,10 +266,10 @@ export default class SwaggerUI {
     private config: RestApiAdapterConfig;
     private readonly namespace: string;
     private subscribes: Record<string, TaskStore> = {};
-    private checkInterval: NodeJS.Timeout | null = null;
+    private checkInterval: ioBroker.Interval | null = null;
     private readonly extension: boolean;
     private readonly routerPrefix: string;
-    private gcInterval: NodeJS.Timeout | null = null;
+    private gcInterval: ioBroker.Interval | null = null;
     private commands: CommandsCommon | CommandsAdmin;
     private readonly defaultUser: `system.user.${string}`;
     private adminAcl: ioBroker.PermissionSet | undefined;
@@ -1220,7 +1221,7 @@ export default class SwaggerUI {
 
         if (!hashes.length) {
             if (this.gcInterval) {
-                clearInterval(this.gcInterval);
+                this.adapter.clearInterval(this.gcInterval);
                 this.gcInterval = null;
             }
         } else {
@@ -1254,7 +1255,7 @@ export default class SwaggerUI {
     };
 
     private startGC(): void {
-        this.gcInterval ||= setInterval(() => this._executeGC(), 30000);
+        this.gcInterval ||= this.adapter.setInterval(() => this._executeGC(), 30000) ?? null;
     }
 
     registerSubscribe = async (
@@ -1338,10 +1339,7 @@ export default class SwaggerUI {
 
             if (type === 'state') {
                 if (!item.regEx && (options.onchange || options.delta)) {
-                    const stateValue = await this.adapter.getForeignStateAsync(id, {
-                        user,
-                        limitToOwnerRights: this.adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    const stateValue = await this.adapter.getForeignStateAsync(id, getUserOptions(this.adapter, user));
                     if (stateValue) {
                         item.val = stateValue.val;
                     } else {
@@ -1354,7 +1352,8 @@ export default class SwaggerUI {
         if (this.config.checkInterval) {
             if (!this.checkInterval) {
                 this.adapter.log.debug(`start checker`);
-                this.checkInterval = setInterval(() => this._checkHooks(), this.config.checkInterval as number);
+                this.checkInterval =
+                    this.adapter.setInterval(() => this._checkHooks(), this.config.checkInterval as number) ?? null;
             }
         } else {
             this.adapter.log.warn('No check interval set! The connections are valid forever.');
@@ -1396,7 +1395,7 @@ export default class SwaggerUI {
                 if (!Object.keys(this.subscribes).length) {
                     this.adapter.log.debug(`Stop checker`);
                     if (this.checkInterval) {
-                        clearInterval(this.checkInterval);
+                        this.adapter.clearInterval(this.checkInterval);
                         this.checkInterval = null;
                     }
                 }
@@ -1540,11 +1539,11 @@ export default class SwaggerUI {
         }
 
         if (this.checkInterval) {
-            clearInterval(this.checkInterval);
+            this.adapter.clearInterval(this.checkInterval);
             this.checkInterval = null;
         }
         if (this.gcInterval) {
-            clearInterval(this.gcInterval);
+            this.adapter.clearInterval(this.gcInterval);
             this.gcInterval = null;
         }
 

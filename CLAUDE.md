@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Run a single test file:** `npx mocha test/testApi.js --exit`. Filter by name with `--grep "<pattern>"`.
 - **Package validation:** `npm run test:package`.
 
-Node >= 20 is required. There is no watch task — rebuild after changes before running tests, because tests and the adapter run against `build/`, not `src/`.
+Node >= 22.22.2 is required. There is no watch task — rebuild after changes before running tests, because tests and the adapter run against `build/`, not `src/`.
 
 ## Architecture
 

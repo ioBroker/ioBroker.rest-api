@@ -1,11 +1,27 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.getUserOptions = getUserOptions;
 exports.checkPermissions = checkPermissions;
 exports.findState = findState;
 exports.getState = getState;
 exports.parseUrl = parseUrl;
 exports.errorResponse = errorResponse;
 const ERROR_PERMISSION = 'permissionError';
+/**
+ * Options to access states, objects and files with the rights of a user
+ *
+ * js-controller evaluates `limitToOwnerRights`, but the options in `@iobroker/types` do not have it
+ *
+ * @param adapter the adapter
+ * @param user user whose rights js-controller checks
+ */
+function getUserOptions(adapter, user) {
+    const options = {
+        user,
+        limitToOwnerRights: adapter.config.onlyAllowWhenUserIsOwner,
+    };
+    return options;
+}
 function checkPermissions(adapter, user, requiredRights, callback) {
     void adapter.calculatePermissions(user, requiredRights, (acl) => {
         if (user !== 'system.user.admin') {
@@ -59,7 +75,7 @@ function getState(adapter, idOrName, user, type, callback) {
                 id = idOrName;
             }
             if (id) {
-                void adapter.getForeignState(id, { user, limitToOwnerRights: adapter.config.onlyAllowWhenUserIsOwner }, (err, state) => {
+                void adapter.getForeignState(id, getUserOptions(adapter, user), (err, state) => {
                     if (err || !state) {
                         state = undefined;
                     }

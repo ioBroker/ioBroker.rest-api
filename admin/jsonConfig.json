@@ -10,10 +10,12 @@
                     "type": "instance",
                     "label": "Extend WEB adapter",
                     "all": true,
+                    "adapter": "web",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
                     "lg": 3,
-                    "adapter": "web"
+                    "xl": 3
                 },
                 "bind": {
                     "hidden": "!!data.webInstance",
@@ -21,9 +23,11 @@
                     "type": "ip",
                     "listenOnAllPorts": true,
                     "label": "IP",
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 5
+                    "lg": 5,
+                    "xl": 5
                 },
                 "port": {
                     "hidden": "!!data.webInstance",
@@ -31,27 +35,33 @@
                     "min": 1,
                     "max": 65565,
                     "label": "Port",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "secure": {
                     "hidden": "!!data.webInstance",
                     "newLine": true,
                     "type": "checkbox",
                     "label": "Secure(HTTPS)",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "http2": {
                     "hidden": "!data.secure || !!data.webInstance",
                     "type": "checkbox",
                     "label": "http2",
                     "help": "http2_hint",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "certPublic": {
                     "type": "certificate",
@@ -59,9 +69,11 @@
                     "certType": "public",
                     "validator": "!data.secure || data.certPublic",
                     "label": "Public certificate",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "certPrivate": {
                     "hidden": "!data.secure || !!data.webInstance",
@@ -69,18 +81,22 @@
                     "certType": "private",
                     "validator": "!data.secure || data.certPrivate",
                     "label": "Private certificate",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "certChained": {
                     "hidden": "!data.secure || !!data.webInstance",
                     "type": "certificate",
                     "certType": "chained",
                     "label": "Chained certificate",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "auth": {
                     "newLine": true,
@@ -96,73 +112,93 @@
                         "alsoDependsOn": ["secure"]
                     },
                     "label": "Authentication",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "defaultUser": {
                     "hidden": "!!data.auth || !!data.webInstance",
                     "type": "user",
                     "label": "Run as",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "onlyAllowWhenUserIsOwner": {
                     "newLine": true,
                     "type": "checkbox",
                     "label": "Allow only when User is Owner",
-                    "sm": 12
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "dataSource": {
                     "newLine": true,
                     "type": "instance",
                     "label": "Select data source",
+                    "adapter": "_dataSources",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
                     "lg": 3,
-                    "adapter": "_dataSources"
+                    "xl": 3
                 },
                 "checkInterval": {
                     "newLine": true,
                     "type": "number",
                     "help": "ms",
                     "label": "How often the hook URLs will be checked",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "hookTimeout": {
                     "type": "number",
                     "help": "ms",
                     "label": "Timeout for URL hook",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "noUI": {
                     "newLine": true,
                     "type": "checkbox",
                     "label": "No GUI",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "noCommands": {
                     "newLine": true,
                     "type": "checkbox",
                     "label": "Do not allow commands execution",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "noAdminCommands": {
                     "hidden": "!!data.noCommands",
                     "type": "checkbox",
                     "label": "Do not allow admin commands execution",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "reversePath": {
                     "newLine": true,
@@ -170,9 +206,11 @@
                     "label": "Reverse proxy path",
                     "help": "reverse_path_help",
                     "placeholder": "/rest-api",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 }
             }
         },
@@ -189,11 +227,21 @@
                     "style": {
                         "width": 200,
                         "height": 59
-                    }
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "_staticText": {
                     "type": "staticText",
-                    "text": "ra_Use iobroker.acme adapter for letsencrypt certificates"
+                    "text": "ra_Use iobroker.acme adapter for letsencrypt certificates",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 }
             }
         }

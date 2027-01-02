@@ -1,4 +1,4 @@
-import { checkPermissions, errorResponse, parseUrl } from './common';
+import { checkPermissions, errorResponse, parseUrl, getUserOptions } from './common';
 import type { RequestExt } from '../../types';
 import type { Response } from 'express';
 
@@ -10,7 +10,7 @@ export function readObject(req: RequestExt, res: Response): void {
             const params = parseUrl(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             void req._adapter.getForeignObject(
                 params.objectId,
-                { user: req._user, limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner },
+                getUserOptions(req._adapter, req._user),
                 (error, obj) => {
                     if (error) {
                         errorResponse(req, res, error?.toString(), { objectId: params.objectId });
@@ -35,15 +35,12 @@ export function updateObject(req: RequestExt, res: Response): void {
             const params = parseUrl(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             const body = req.body;
             try {
-                const obj = await req._adapter.getForeignObjectAsync(params.objectId, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const obj = await req._adapter.getForeignObjectAsync(
+                    params.objectId,
+                    getUserOptions(req._adapter, req._user),
+                );
                 if (!obj) {
-                    await req._adapter.setForeignObject(params.objectId, body, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignObject(params.objectId, body, getUserOptions(req._adapter, req._user));
                     res.status(200).json(body);
                 } else {
                     // merge objects together
@@ -63,10 +60,7 @@ export function updateObject(req: RequestExt, res: Response): void {
                             (obj as any)[attr] = body[attr];
                         }
                     });
-                    await req._adapter.setForeignObject(params.objectId, obj, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignObject(params.objectId, obj, getUserOptions(req._adapter, req._user));
                     res.status(200).json(obj);
                 }
             } catch (error) {
@@ -84,15 +78,12 @@ export function createObject(req: RequestExt, res: Response): void {
             const params = parseUrl(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             const body = req.body;
             try {
-                const obj = await req._adapter.getForeignObjectAsync(params.objectId, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const obj = await req._adapter.getForeignObjectAsync(
+                    params.objectId,
+                    getUserOptions(req._adapter, req._user),
+                );
                 if (!obj) {
-                    await req._adapter.setForeignObject(params.objectId, body, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.setForeignObject(params.objectId, body, getUserOptions(req._adapter, req._user));
                     res.status(200).json(body);
                 } else {
                     res.status(409).json({ error: 'Object already exists', id: params.objectId });
@@ -111,17 +102,14 @@ export function deleteObject(req: RequestExt, res: Response): void {
         } else {
             const params = parseUrl(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             try {
-                const obj = await req._adapter.getForeignObjectAsync(params.objectId, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const obj = await req._adapter.getForeignObjectAsync(
+                    params.objectId,
+                    getUserOptions(req._adapter, req._user),
+                );
                 if (!obj) {
                     res.status(404).json({ objectId: params.objectId, error: 'object not found' });
                 } else {
-                    await req._adapter.delForeignObjectAsync(params.objectId, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.delForeignObjectAsync(params.objectId, getUserOptions(req._adapter, req._user));
                     res.status(200).json({});
                 }
             } catch (error) {
@@ -140,10 +128,7 @@ export function listObjects(req: RequestExt, res: Response): void {
                 req._adapter.getForeignObjects(
                     (req.query.filter as string) || '*',
                     req.query.type as ioBroker.ObjectType,
-                    {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    },
+                    getUserOptions(req._adapter, req._user),
                     (error, list) => {
                         if (error) {
                             errorResponse(req, res, error?.toString(), { filter: req.query.filter });
@@ -155,10 +140,7 @@ export function listObjects(req: RequestExt, res: Response): void {
             } else {
                 req._adapter.getForeignObjects(
                     (req.query.filter as string) || '*',
-                    {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    },
+                    getUserOptions(req._adapter, req._user),
                     (error, list) => {
                         if (error) {
                             errorResponse(req, res, error?.toString(), { filter: req.query.filter });
@@ -193,10 +175,10 @@ export function subscribeObject(req: RequestExt, res: Response): void {
             }
 
             try {
-                const obj = await req._adapter.getForeignObjectAsync(params.objectId, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const obj = await req._adapter.getForeignObjectAsync(
+                    params.objectId,
+                    getUserOptions(req._adapter, req._user),
+                );
                 if (!obj) {
                     res.status(404).json({ error: 'object not found' });
                 } else {
@@ -207,10 +189,10 @@ export function subscribeObject(req: RequestExt, res: Response): void {
                         req._user,
                         (req.query && req.query.method) || (req.body && req.body.method),
                     );
-                    const currentObj = await req._adapter.getForeignObjectAsync(params.objectId, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    const currentObj = await req._adapter.getForeignObjectAsync(
+                        params.objectId,
+                        getUserOptions(req._adapter, req._user),
+                    );
                     res.status(200).json(currentObj);
                 }
             } catch (error) {

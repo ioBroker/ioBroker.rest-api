@@ -27,7 +27,11 @@ class RestApiAdapter extends Adapter {
             stateChange: (id, state) => this.webServer?.api?.stateChange(id, state),
             objectChange: (id, obj) => this.webServer?.api?.objectChange(id, obj),
             unload: callback => this.onUnload(callback),
-            ready: () => this.main(),
+            ready: async () => {
+                // On the slave of a redundant pair everything is loaded, but the server starts when its host is the master
+                await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
+                this.main();
+            },
         });
 
         this.webServer = {
@@ -167,7 +171,7 @@ class RestApiAdapter extends Adapter {
             console.log('Adapter runs as a part of web service');
             this.log.warn('Adapter runs as a part of web service');
             this.setForeignState(`system.adapter.${this.namespace}.alive`, false, true, () =>
-                setTimeout(() => this.terminate(EXIT_CODES.ADAPTER_REQUESTED_TERMINATION), 1000),
+                this.setTimeout(() => this.terminate(EXIT_CODES.ADAPTER_REQUESTED_TERMINATION), 1000),
             );
         } else {
             if (this.config.secure) {

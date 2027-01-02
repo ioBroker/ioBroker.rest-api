@@ -13,10 +13,7 @@ function readFile(req, res) {
         else {
             const params = (0, common_1.parseUrl)(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             try {
-                const data = await req._adapter.readFileAsync(params.objectId, params.fileName, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const data = await req._adapter.readFileAsync(params.objectId, params.fileName, (0, common_1.getUserOptions)(req._adapter, req._user));
                 if (data && data.mimeType) {
                     res.set('Content-Type', data.mimeType);
                     res.send(data.file);
@@ -39,10 +36,7 @@ function deleteFile(req, res) {
         else {
             const params = (0, common_1.parseUrl)(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             try {
-                await req._adapter.delFileAsync(params.objectId, params.fileName, {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                await req._adapter.delFileAsync(params.objectId, params.fileName, (0, common_1.getUserOptions)(req._adapter, req._user));
                 res.json({ success: true });
             }
             catch (err) {
@@ -65,10 +59,7 @@ function writeFile(req, res) {
             const params = (0, common_1.parseUrl)(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             if (req.files?.file?.[0]?.buffer) {
                 try {
-                    await req._adapter.writeFileAsync(params.objectId, params.fileName, req.files.file[0].buffer, {
-                        user: req._user,
-                        limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    await req._adapter.writeFileAsync(params.objectId, params.fileName, req.files.file[0].buffer, (0, common_1.getUserOptions)(req._adapter, req._user));
                     res.json({ success: true });
                 }
                 catch (err) {
@@ -89,10 +80,7 @@ function readDir(req, res) {
         else {
             const params = (0, common_1.parseUrl)(req.url, req.swagger, req._adapter.WEB_EXTENSION_PREFIX);
             try {
-                const response = await req._adapter.readDirAsync(params.objectId, params.dirName || '', {
-                    user: req._user,
-                    limitToOwnerRights: req._adapter.config.onlyAllowWhenUserIsOwner,
-                });
+                const response = await req._adapter.readDirAsync(params.objectId, params.dirName || '', (0, common_1.getUserOptions)(req._adapter, req._user));
                 res.json(response);
             }
             catch (err) {

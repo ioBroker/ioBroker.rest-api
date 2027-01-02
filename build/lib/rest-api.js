@@ -17,7 +17,8 @@ const adapter_core_1 = require("@iobroker/adapter-core");
 const webserver_1 = require("@iobroker/webserver");
 const socket_classes_1 = require("@iobroker/socket-classes");
 const socketCommands_1 = require("@iobroker/socket-classes/build/lib/socketCommands");
-const common_1 = require("./common");
+const common_1 = require("./api/controllers/common");
+const common_2 = require("./common");
 const pattern2RegEx = adapter_core_1.commonTools.pattern2RegEx;
 const WEB_EXTENSION_PREFIX = 'rest-api/';
 function parseQuery(_url) {
@@ -456,15 +457,15 @@ class SwaggerUI {
             command = command.split('?')[0];
             const handler = this.commands.getCommandHandler(command);
             if (handler && command !== 'cmdExec' && command !== 'sendToHost') {
-                const args = (0, common_1.getParamNames)(handler).map(item => (item[0] === '_' ? item.substring(1) : item));
+                const args = (0, common_2.getParamNames)(handler).map(item => (item[0] === '_' ? item.substring(1) : item));
                 args.shift(); // remove socket
                 // try to parse a query or body
                 let params = parseQuery(req.originalUrl);
                 if (req.body) {
                     Object.assign(params, req.body);
                 }
-                if (common_1.DEFAULT_VALUES[command]) {
-                    params = Object.assign({}, common_1.DEFAULT_VALUES[command], params);
+                if (common_2.DEFAULT_VALUES[command]) {
+                    params = Object.assign({}, common_2.DEFAULT_VALUES[command], params);
                 }
                 // check if all parameters are set
                 const problem = args.find(name => name !== 'callback' &&
@@ -1069,7 +1070,7 @@ class SwaggerUI {
         const hashes = Object.keys(this.subscribes).filter(urlHash => this.subscribes[urlHash].polling);
         if (!hashes.length) {
             if (this.gcInterval) {
-                clearInterval(this.gcInterval);
+                this.adapter.clearInterval(this.gcInterval);
                 this.gcInterval = null;
             }
         }
@@ -1102,7 +1103,7 @@ class SwaggerUI {
         }
     };
     startGC() {
-        this.gcInterval ||= setInterval(() => this._executeGC(), 30000);
+        this.gcInterval ||= this.adapter.setInterval(() => this._executeGC(), 30000) ?? null;
     }
     registerSubscribe = async (urlHook, id, type, user, options) => {
         if (typeof options === 'string') {
@@ -1168,10 +1169,7 @@ class SwaggerUI {
             }
             if (type === 'state') {
                 if (!item.regEx && (options.onchange || options.delta)) {
-                    const stateValue = await this.adapter.getForeignStateAsync(id, {
-                        user,
-                        limitToOwnerRights: this.adapter.config.onlyAllowWhenUserIsOwner,
-                    });
+                    const stateValue = await this.adapter.getForeignStateAsync(id, (0, common_1.getUserOptions)(this.adapter, user));
                     if (stateValue) {
                         item.val = stateValue.val;
                     }
@@ -1184,7 +1182,8 @@ class SwaggerUI {
         if (this.config.checkInterval) {
             if (!this.checkInterval) {
                 this.adapter.log.debug(`start checker`);
-                this.checkInterval = setInterval(() => this._checkHooks(), this.config.checkInterval);
+                this.checkInterval =
+                    this.adapter.setInterval(() => this._checkHooks(), this.config.checkInterval) ?? null;
             }
         }
         else {
@@ -1217,7 +1216,7 @@ class SwaggerUI {
                 if (!Object.keys(this.subscribes).length) {
                     this.adapter.log.debug(`Stop checker`);
                     if (this.checkInterval) {
-                        clearInterval(this.checkInterval);
+                        this.adapter.clearInterval(this.checkInterval);
                         this.checkInterval = null;
                     }
                 }
@@ -1345,11 +1344,11 @@ class SwaggerUI {
             await this.adapter.setForeignStateAsync(`${this.namespace}.info.extension`, false, true);
         }
         if (this.checkInterval) {
-            clearInterval(this.checkInterval);
+            this.adapter.clearInterval(this.checkInterval);
             this.checkInterval = null;
         }
         if (this.gcInterval) {
-            clearInterval(this.gcInterval);
+            this.adapter.clearInterval(this.gcInterval);
             this.gcInterval = null;
         }
         // send to all hooks, disconnect event (all at once: web gives unload() 5 seconds)

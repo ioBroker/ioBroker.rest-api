@@ -223,6 +223,11 @@ You cannot send a POST request to commands via GUI.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds
+- (@GermanBluefox) Updated packages (`@iobroker/adapter-core` 4.0)
+- (@GermanBluefox) Adapter requires node.js >= 22.22.2 now
+
 ### 4.3.1 (2026-12-29)
 - (@GermanBluefox) Users with two-factor authentication always need an access token, and access tokens end when the user is disabled or deleted or gets a new password
 - (@GermanBluefox) Updated packages
@@ -252,4 +257,4 @@ You cannot send a POST request to commands via GUI.
 ## License
 Apache 2.0, see [LICENSE](LICENSE)
 
-Copyright (c) 2017-2026 bluefox <dogafox@gmail.com>
+Copyright (c) 2017-2027 bluefox <dogafox@gmail.com>
