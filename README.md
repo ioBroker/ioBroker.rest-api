@@ -223,7 +223,7 @@ You cannot send a POST request to commands via GUI.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 4.4.0 (2027-01-02)
 - (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds
 - (@GermanBluefox) Updated packages (`@iobroker/adapter-core` 4.0)
 - (@GermanBluefox) Adapter requires node.js >= 22.22.2 now
@@ -246,11 +246,6 @@ You cannot send a POST request to commands via GUI.
 - (@GermanBluefox) Added `PATCH /v1/states` to write many states with one request (bulk update)
 - (@GermanBluefox) Fixed `413 Payload Too Large` for request bodies larger than 100kB when authentication is enabled
 - (@GermanBluefox) Added option `Reverse proxy path` to make Swagger UI work behind a reverse proxy
-
-### 4.0.4 (2026-10-13)
-- (@GermanBluefox) Updated packages
-- (@GermanBluefox) Added option to use HTTP/2 on a secure connection (enabled by default, falls back to HTTP/1.1)
-- (@GermanBluefox) Report the used port to js-controller
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
